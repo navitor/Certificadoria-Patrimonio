@@ -681,7 +681,7 @@
     "nome": "JOAO ANTONIO CORREA ZAQUERA",
     "titular": "JOAO ANTONIO CORREA ZAQUERA",
     "documento": "28982363068",
-    "tipo": "e-CNPJ",
+    "tipo": "e-CPF",
     "modelo": "A1",
     "emissao": "2025-12-22",
     "vencimento": "2026-12-22",
@@ -1398,11 +1398,11 @@
     "documento": "44299026000158",
     "tipo": "e-CNPJ",
     "modelo": "A1",
-    "emissao": "2025-12-10",
-    "vencimento": "2026-12-10",
-    "emissora": "PIRAMIDE",
-    "responsavel": "VITOR RABELLO - CPD",
-    "obs": "Local: Pasta Servidor(Camila Manuten)\nSenha: 161225"
+    "emissao": "2026-12-03",
+    "vencimento": "2027-12-03",
+    "emissora": "AC SYNGULARID",
+    "responsavel": "MARILIA LEONCIO - CPD",
+    "obs": "Local: Pasta Servidor(Camila Manuten)\nSenha: 031226"
   },
   {
     "id": "c_1783023266024_612bc0",

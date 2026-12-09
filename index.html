@@ -5,10 +5,8 @@
     <title>Controle Certificado Patrimônio</title>
 
     <link rel="icon" type="image/x-icon" href="img/Cert-Vitor.ico">
-</head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Controle de Certificados Digitais - Executavel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Certificados Digitais - Executável</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -494,7 +492,7 @@ h1{
 .btn.ghost:hover{border-color:var(--line-strong);background:var(--surface-2);box-shadow:none;}
 .btn.small{padding:8px 12px;font-size:12.5px;}
 .btn.danger{border-color:var(--oxblood);background:var(--oxblood-soft);color:var(--oxblood);}
-.btn.danger:hover{background:var(--oxblood);color:#fff;border-color:var(--oxblood);}
+.btn.danger:hover{background:var(--oxblood);color:#fff;border-color:var(--oxblood);}\n.btn.success{background:var(--forest);border-color:var(--forest);color:#fff;}
 
 /* ===== Alert banner ===== */
 .alert-banner{
@@ -606,6 +604,7 @@ h1{
 .seal.st-atencao{border-color:var(--amber);color:var(--amber);background:var(--amber-soft);}
 .seal.st-proximo{border-color:var(--gold);color:var(--gold);background:var(--gold-soft);}
 .seal.st-ok{border-color:var(--forest);color:var(--forest);background:var(--forest-soft);}
+.seal.st-invalido{border-color:var(--ink-muted);color:var(--ink-muted);background:var(--surface-2);}
 
 .cert-info .nome{
   font-family:'Fraunces',serif;
@@ -947,7 +946,7 @@ footer{
         <div class="lbl">Vencem em 30 dias</div>
       </div>
     </button>
-    <button class="stat ok" type="button" aria-label="Em dia">
+    <button class="stat ok clickable" type="button" aria-label="Em dia">
       <div class="stat-icon" aria-hidden="true">&#10003;</div>
       <div class="stat-data">
         <div class="num" id="statOk">0</div>
@@ -1088,9 +1087,7 @@ footer{
     <div class="modal-actions">
       <div class="left"></div>
       <div class="right">
-        <button type="button" class="btn ghost small" id="btnSociosClose">Fechar</button>
         <button type="button" class="btn primary small" id="btnSociosBack">&#8592; Voltar</button>
-        <button type="button" class="btn success small" id="btnBKPAuto">BKP automático</button>
       </div>
     </div>
   </div>
@@ -1167,18 +1164,26 @@ function onlyDigits(str){
   return (str||'').replace(/[^\d]/g, '');
 }
 
-// Calcula quantos dias faltam até a data de vencimento
+// Calcula quantos dias faltam até a data de vencimento.
+// Aceita somente datas ISO reais (AAAA-MM-DD); datas ausentes/inválidas não viram "Em dia".
 function daysUntil(dateStr){
-  if(!dateStr) return null;
-  const today = new Date(); today.setHours(0,0,0,0);
-  const target = new Date(dateStr + 'T00:00:00');
+  if(typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const target = new Date(year, month - 1, day);
+  if(target.getFullYear() !== year || target.getMonth() !== month - 1 || target.getDate() !== day) return null;
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  target.setHours(0,0,0,0);
   return Math.round((target - today) / 86400000);
 }
 
-// Converte o número de dias em um status de vencimento
+// Converte o número de dias em um status de vencimento.
+// "Em dia" significa exclusivamente vencimento válido com mais de 60 dias restantes.
 function statusOf(dateStr){
   const d = daysUntil(dateStr);
-  if(d === null) return {key:'ok', label:'EM DIA'};
+  if(d === null) return {key:'invalido', label: dateStr ? 'DATA INVÁLIDA' : 'SEM VENCIMENTO'};
   if(d < 0) return {key:'vencido', label:'VENCIDO', dias:d};
   if(d <= 15) return {key:'urgente', label:'URGENTE', dias:d};
   if(d <= 30) return {key:'atencao', label:'ATENÇÃO', dias:d};
@@ -1196,6 +1201,7 @@ function fmtDate(dateStr){
 // Define o texto exibido no selo de dias restantes
 function sealText(status){
   if(status.key === 'vencido') return {n: Math.abs(status.dias), u:'DIAS VENC.'};
+  if(status.key === 'invalido') return {n:'—', u:'SEM DATA'};
   return {n: status.dias, u:'DIAS'};
 }
 
@@ -1391,7 +1397,8 @@ function updateStats(){
   document.getElementById('statTotal').textContent = certs.length;
   document.getElementById('statVencido').textContent = all.filter(s=>s.key==='vencido').length;
   document.getElementById('statProximo').textContent = all.filter(s=>['urgente','atencao'].includes(s.key)).length;
-  document.getElementById('statOk').textContent = all.filter(s=>['ok','proximo'].includes(s.key)).length;
+  // Conta somente datas válidas com mais de 60 dias até o vencimento.
+  document.getElementById('statOk').textContent = all.filter(s=>s.key==='ok').length;
 }
 
 function updateAlertBanner(){
@@ -1628,6 +1635,7 @@ updateSortButton();
 document.querySelector('.stat.total.clickable').addEventListener('click', ()=> setStatusFilter(''));
 document.querySelector('.stat.vencido.clickable').addEventListener('click', ()=> setStatusFilter('vencido'));
 document.querySelector('.stat.proximo.clickable').addEventListener('click', ()=> setStatusFilter('vencendo30'));
+document.querySelector('.stat.ok.clickable').addEventListener('click', ()=> setStatusFilter('ok'));
 
 // ===== Exportar backup =====
 document.getElementById('btnExport').addEventListener('click', ()=>{
@@ -2128,39 +2136,41 @@ function fmtDateISO(s){
   return String(s);
 }
 
-document.getElementById('btnSociosClose').addEventListener('click', ()=>{
-  document.getElementById('sociosOverlay').classList.remove('show');
-});
+// Ações do modal de sócios
+const sociosOverlay = document.getElementById('sociosOverlay');
+function closeSocios(){
+  if(sociosOverlay) sociosOverlay.classList.remove('show');
+}
+
+// O HTML atual possui o botão superior (X) e o botão "Voltar".
+// O botão antigo #btnSociosClose não existe nesta versão; por isso
+// sua referência precisa ser opcional para não interromper os eventos seguintes.
+const btnSociosClose = document.getElementById('btnSociosClose');
+if(btnSociosClose) btnSociosClose.addEventListener('click', closeSocios);
+
 const btnSociosCloseTop = document.getElementById('btnSociosCloseTop');
-if(btnSociosCloseTop) btnSociosCloseTop.addEventListener('click', ()=>{
-  document.getElementById('sociosOverlay').classList.remove('show');
-});
-document.getElementById('sociosOverlay').addEventListener('click', (e)=>{
-  if(e.target.id === 'sociosOverlay') document.getElementById('sociosOverlay').classList.remove('show');
-});
-document.getElementById('btnSociosOpen').addEventListener('click', ()=>{
-  if(!sociosCurrentCnpj) return;
-  // BKP automático - carregar do JSON externo
-window.addEventListener('DOMContentLoaded', ()=>{
-  var btnBKP = document.getElementById('btnBKPAuto');
-  if(btnBKP){
-    btnBKP.addEventListener('click', function(){
-      var jsonPath = 'test/BKP.json';
-      var xhttp = new XMLHttpRequest();
-      xhttp.onreadystatechange = function(){
-        if(this.readyState === 4 && this.status === 200){
-          var data = JSON.parse(this.responseText);
-          if(data && data.certificados){
-            window.__BKP_CERTS = data.certificados;
-            alert('BKP automático carregado: ' + data.certificados.length + ' certificados');
-          }
-        }
-      };
-      xhttp.open('GET', jsonPath, true);
-      xhttp.send();
-    });
+if(btnSociosCloseTop) btnSociosCloseTop.addEventListener('click', closeSocios);
+
+if(sociosOverlay){
+  sociosOverlay.addEventListener('click', (e)=>{
+    if(e.target === sociosOverlay) closeSocios();
+  });
+}
+
+// "Voltar" fecha a consulta e retorna à lista de certificados.
+const btnSociosBack = document.getElementById('btnSociosBack');
+if(btnSociosBack) btnSociosBack.addEventListener('click', closeSocios);
+
+// Permite fechar o modal com a tecla Esc.
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape' && sociosOverlay && sociosOverlay.classList.contains('show')){
+    closeSocios();
   }
 });
+
+// Botão de backup dentro do modal de sócios.
+const btnBkpModal = document.getElementById('btnBKPAuto');
+if(btnBkpModal) btnBkpModal.addEventListener('click', bkpAutoImport);
 
 // Carimbo único de autoria
 (function addSignature(){
@@ -2172,7 +2182,6 @@ window.addEventListener('DOMContentLoaded', ()=>{
   span.textContent = 'Projeto desenvolvido e montado por Vitor Giordani Rabello';
   document.body.appendChild(span);
 })();
-});
 
 </script>
 </body>

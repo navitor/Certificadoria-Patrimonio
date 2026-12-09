@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conceito B — Planilha compacta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  body{padding:26px 24px 110px;}
+  .shell{max-width:1280px;margin:0 auto;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:20px;}
+  .top-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .top-actions .search{width:320px;}
+
+  .kpi-strip{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;box-shadow:var(--shadow-1);margin-bottom:18px;
+  }
+  .kpi-seg{
+    display:flex;align-items:center;gap:12px;padding:15px 18px;text-align:left;
+    background:transparent;border:none;border-right:1px solid var(--line);cursor:pointer;
+    transition:background .15s ease;
+  }
+  .kpi-seg:last-child{border-right:none;}
+  .kpi-seg:hover{background:var(--surface-2);}
+  .kpi-seg.active{background:var(--primary-soft);}
+  .kpi-seg .ico{font-size:17px;width:22px;text-align:center;}
+  .kpi-seg .num{font-family:'Fraunces',serif;font-size:24px;font-weight:700;line-height:1;}
+  .kpi-seg .lbl{font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:.03em;color:var(--ink-soft);margin-top:3px;}
+
+  .table-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow-1);overflow:hidden;}
+  .table-tools{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+  .table-tools h2{font-family:'Fraunces',serif;font-size:18px;font-weight:600;}
+  .table-tools .count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-muted);margin-left:8px;}
+  .table-tools .tools{display:flex;gap:10px;align-items:center;}
+  .table-scroll{overflow:auto;max-height:calc(100vh - 300px);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  thead th{
+    position:sticky;top:0;z-index:2;background:var(--surface-2);
+    text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--ink-soft);padding:11px 14px;
+    border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;
+  }
+  thead th:hover{color:var(--ink);}
+  thead th .arrow{opacity:.35;font-size:9px;margin-left:3px;}
+  thead th.sorted{color:var(--ink);}
+  thead th.sorted .arrow{opacity:1;color:var(--primary);}
+  tbody td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  tbody tr{transition:background .12s ease;}
+  tbody tr:hover{background:var(--surface-2);}
+  tbody tr:last-child td{border-bottom:none;}
+  .cell-name{font-weight:600;color:var(--ink);line-height:1.25;}
+  .cell-doc{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-muted);margin-top:2px;}
+  .cell-tit{color:var(--ink-soft);font-size:12.5px;}
+  .chip{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap;}
+  .mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+  .mono b{color:var(--ink);font-weight:600;}
+  .days{font-family:'Fraunces',serif;font-weight:700;font-size:15px;white-space:nowrap;}
+  .days .u{font-family:'IBM Plex Mono',monospace;font-size:8.5px;font-weight:500;color:var(--ink-muted);margin-left:3px;letter-spacing:.03em;}
+  .prog-cell{width:140px;min-width:110px;}
+  .prog-cell .prog{height:6px;}
+  .row-act{white-space:nowrap;}
+
+  @media (max-width:1080px){ .kpi-strip{grid-template-columns:repeat(2,1fr);} .kpi-seg:nth-child(2){border-right:none;} .kpi-seg:nth-child(1),.kpi-seg:nth-child(2){border-bottom:1px solid var(--line);} }
+  @media (max-width:640px){ .top-actions,.top-actions .search{width:100%;} .kpi-strip{grid-template-columns:1fr;} .kpi-seg{border-right:none;border-bottom:1px solid var(--line);} .kpi-seg:last-child{border-bottom:none;} }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brandmark">
+      <div class="logo">P</div>
+      <div class="bt"><b>Patrimônio</b><span>Controle de Certificados</span></div>
+    </div>
+    <div class="top-actions">
+      <label class="search"><span class="ico">🔍</span><input id="q" type="text" placeholder="Buscar nome, titular, CPF/CNPJ…"></label>
+      <button class="btn primary" type="button">➕ Novo certificado</button>
+      <button class="theme-btn" data-theme-toggle type="button"><span class="thumb" aria-hidden="true"></span><span>Tema</span></button>
+    </div>
+  </header>
+
+  <section class="kpi-strip" id="kpis"></section>
+
+  <section class="table-card">
+    <div class="table-tools">
+      <div><h2>Certificados</h2><span class="count" id="count"></span></div>
+      <div class="tools">
+        <select class="sel" id="fstatus" aria-label="Filtrar status">
+          <option value="">Todos</option>
+          <option value="vencido">Vencidos</option>
+          <option value="vencendo30">Vencem em 30 dias</option>
+          <option value="proximo">Próximo (31-60)</option>
+          <option value="emdia">Em dia</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="nome">Certificado <span class="arrow">▲</span></th>
+            <th data-sort="titular">Titular <span class="arrow">▲</span></th>
+            <th>Tipo</th>
+            <th data-sort="vencimento">Vencimento <span class="arrow">▲</span></th>
+            <th>Status</th>
+            <th data-sort="dias">Dias <span class="arrow">▲</span></th>
+            <th>Progresso</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<nav class="switch">
+  <a href="layout-a.html">A · Sidebar</a>
+  <a href="layout-b.html" class="active">B · Planilha</a>
+  <a href="layout-c.html">C · Cards</a>
+  <a href="layout-d.html">D · Mix</a>
+  <span class="sep"></span>
+  <a href="index.html">← Conceitos</a>
+</nav>
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+(function(){
+  const U = PreviewUI;
+  let CERTS = [];
+  let state = { q:'', status:'' };
+  let sort = { key:'vencimento', dir:1 };
+  const $ = (s)=>document.querySelector(s);
+
+  const cmps = {
+    nome:(a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR',{sensitivity:'base'}),
+    titular:(a,b)=>(a.titular||'').localeCompare(b.titular||'','pt-BR',{sensitivity:'base'}),
+    vencimento:(a,b)=>(a.vencimento||'9999').localeCompare(b.vencimento||'9999'),
+    dias:(a,b)=>(U.daysUntil(a.vencimento)||0)-(U.daysUntil(b.vencimento)||0)
+  };
+
+  function filterStatus(c){
+    if(!state.status) return true;
+    if(state.status === 'vencendo30') return ['urgente','atencao'].includes(c.status.key);
+    if(state.status === 'emdia') return ['ok','proximo'].includes(c.status.key);
+    return c.status.key === state.status;
+  }
+
+  function buildKpis(){
+    const all = CERTS.map(c=>U.statusOf(c.vencimento));
+    const n = (keys)=> all.filter(s=>keys.includes(s.key)).length;
+    const data = [
+      { f:'',           ico:'🔑', num:CERTS.length,            lbl:'Total' },
+      { f:'vencido',    ico:'⚠️', num:n(['vencido']),           lbl:'Vencidos' },
+      { f:'vencendo30', ico:'⏳', num:n(['urgente','atencao']), lbl:'Vencem em 30 dias' },
+      { f:'emdia',      ico:'✅', num:n(['ok','proximo']),      lbl:'Em dia' }
+    ];
+    $('#kpis').innerHTML = data.map(k=>`
+      <button type="button" class="kpi-seg${state.status===k.f?' active':''}" data-filter="${k.f}">
+        <span class="ico">${k.ico}</span>
+        <div><div class="num">${k.num}</div><div class="lbl">${k.lbl}</div></div>
+      </button>`).join('');
+    $('#kpis').querySelectorAll('.kpi-seg').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        state.status = btn.getAttribute('data-filter');
+        $('#fstatus').value = state.status;
+        buildKpis(); render();
+      });
+    });
+  }
+
+  function updateSortHeads(){
+    document.querySelectorAll('thead th[data-sort]').forEach(th=>{
+      const on = th.getAttribute('data-sort') === sort.key;
+      th.classList.toggle('sorted', on);
+      const ar = th.querySelector('.arrow');
+      if(ar) ar.textContent = on ? (sort.dir===1?'▲':'▼') : '▲';
+    });
+  }
+
+  function render(){
+    const rows = CERTS
+      .map(c=>Object.assign({}, c, { status:U.statusOf(c.vencimento) }))
+      .filter(c=>U.matches(c, state.q))
+      .filter(filterStatus);
+    rows.sort((a,b)=>cmps[sort.key](a,b)*sort.dir);
+    updateSortHeads();
+    $('#count').textContent = rows.length + ' de ' + CERTS.length;
+    if(!rows.length){ $('#tbody').innerHTML = '<tr><td colspan="8"><div class="empty"><b>Nenhum certificado</b>Ajuste a busca ou o filtro.</div></td></tr>'; return; }
+    $('#tbody').innerHTML = rows.map(c=>{
+      const p = U.progressInfo(c.emissao, c.vencimento);
+      const seal = U.sealText(c.status);
+      const pct = p ? p.pct : 0;
+      return `
+      <tr>
+        <td><div class="cell-name">${U.escapeHtml(c.nome || '—')}</div><div class="cell-doc">${U.escapeHtml(c.documento || '')}</div></td>
+        <td class="cell-tit">${U.escapeHtml(c.titular || '—')}</td>
+        <td><span class="chip">${U.escapeHtml(c.tipo || '—')} · ${U.escapeHtml(c.modelo || '—')}</span></td>
+        <td class="mono"><b>${U.fmtDate(c.vencimento)}</b></td>
+        <td><span class="pill ${c.status.key}"><span class="dot"></span>${c.status.label}</span></td>
+        <td class="days">${seal.n}<span class="u">${seal.u}</span></td>
+        <td class="prog-cell"><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct*100)}"><div class="prog-fill ${c.status.key}" style="--pct:${pct.toFixed(4)}"></div></div></td>
+        <td class="row-act"><button class="btn ghost small" type="button">✏️ Editar</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  $('#q').addEventListener('input', e=>{ state.q = e.target.value; render(); });
+  $('#fstatus').addEventListener('change', e=>{ state.status = e.target.value; buildKpis(); render(); });
+  document.querySelectorAll('thead th[data-sort]').forEach(th=>{
+    th.addEventListener('click', ()=>{
+      const key = th.getAttribute('data-sort');
+      if(sort.key === key) sort.dir *= -1;
+      else { sort.key = key; sort.dir = 1; }
+      render();
+    });
+  });
+
+  U.initTheme();
+  U.loadCerts().then(list=>{ CERTS = list; buildKpis(); render(); });
+})();
+</script>
+</body>
+</html>

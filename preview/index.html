@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Previews de Layout — Controle de Certificados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  body{padding:32px 24px 96px;}
+  .hub{max-width:1120px;margin:0 auto;}
+  .hub-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:38px;}
+  .hero{margin-bottom:34px;}
+  .hero .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:10px;}
+  .hero h1{font-family:'Fraunces',serif;font-size:40px;font-weight:600;letter-spacing:-.5px;line-height:1.1;}
+  .hero p{color:var(--ink-soft);font-size:15px;max-width:640px;margin-top:12px;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .concept{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    overflow:hidden;box-shadow:var(--shadow-1);display:flex;flex-direction:column;
+    transition:box-shadow .2s ease,transform .2s ease,border-color .2s ease;
+  }
+  .concept:hover{box-shadow:var(--shadow-2);transform:translateY(-3px);border-color:var(--line-strong);}
+  .thumb{height:150px;background:var(--surface-2);border-bottom:1px solid var(--line);position:relative;overflow:hidden;padding:14px;}
+  .thumb .tagline{position:absolute;top:10px;right:10px;z-index:5;font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--primary-text);background:var(--primary);padding:3px 8px;border-radius:999px;box-shadow:var(--shadow-1);}
+  .concept-body{padding:20px 20px 22px;display:flex;flex-direction:column;gap:10px;flex:1;}
+  .concept-body h2{font-family:'Fraunces',serif;font-size:21px;font-weight:600;}
+  .concept-body p{font-size:13.5px;color:var(--ink-soft);line-height:1.55;flex:1;}
+  .best{display:flex;flex-wrap:wrap;gap:6px;}
+  .best span{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.03em;color:var(--ink-soft);background:var(--surface-2);border:1px solid var(--line);padding:3px 8px;border-radius:6px;}
+  .concept-body .btn{margin-top:6px;}
+  .note{margin-top:34px;font-size:12.5px;color:var(--ink-muted);text-align:center;font-family:'IBM Plex Mono',monospace;}
+  .mix{
+    display:flex;justify-content:space-between;align-items:center;gap:22px;flex-wrap:wrap;
+    background:linear-gradient(120deg,var(--primary),var(--primary-2));
+    color:var(--primary-text);border-radius:18px;padding:24px 28px;margin-bottom:26px;
+    box-shadow:var(--shadow-2);transition:transform .2s ease,box-shadow .2s ease;
+  }
+  .mix:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(27,42,74,.28);}
+  .mix .m-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.75;}
+  .mix h2{font-family:'Fraunces',serif;font-size:24px;font-weight:600;margin-top:5px;}
+  .mix p{font-size:13px;opacity:.88;margin-top:5px;max-width:640px;line-height:1.5;}
+  .mix .m-cta{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);color:inherit;padding:12px 20px;border-radius:10px;font-weight:600;font-size:13px;white-space:nowrap;transition:background .15s ease;}
+  .mix:hover .m-cta{background:rgba(255,255,255,.26);}
+
+  /* miniaturas desenhadas em CSS */
+  .sk{background:var(--surface);border:1px solid var(--line);border-radius:7px;}
+  .sk-side{position:absolute;left:14px;top:14px;bottom:14px;width:34%;border-radius:8px;background:var(--primary);padding:8px;display:flex;flex-direction:column;gap:5px;}
+  .sk-side i{display:block;height:5px;border-radius:99px;background:rgba(255,255,255,.35);}
+  .sk-side i:nth-child(1){width:70%;background:rgba(255,255,255,.75);}
+  .sk-side i:nth-child(2){width:85%;}
+  .sk-side i:nth-child(3){width:60%;}
+  .sk-main{position:absolute;left:calc(34% + 22px);right:14px;top:14px;bottom:14px;display:flex;flex-direction:column;gap:6px;}
+  .sk-kpis{display:flex;gap:6px;}
+  .sk-kpis .sk{flex:1;height:24px;}
+  .sk-row{display:flex;gap:6px;align-items:center;height:22px;padding:0 6px;}
+  .sk-row::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--surface-3);flex-shrink:0;}
+  .sk-row::after{content:"";flex:1;height:5px;border-radius:99px;background:var(--surface-3);}
+  .sk-table{position:absolute;inset:14px;display:flex;flex-direction:column;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  .sk-table .th{height:22px;background:var(--surface-2);border-bottom:1px solid var(--line);display:flex;gap:8px;padding:0 8px;align-items:center;}
+  .sk-table .th i{height:4px;border-radius:99px;background:var(--line-strong);}
+  .sk-table .tr{height:20px;border-bottom:1px solid var(--line);display:flex;gap:8px;padding:0 8px;align-items:center;}
+  .sk-table .tr:last-child{border-bottom:none;}
+  .sk-table .tr i{height:4px;border-radius:99px;background:var(--surface-3);}
+  .sk-gridview{position:absolute;inset:14px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:7px;}
+  .sk-gridview .sk{display:flex;flex-direction:column;gap:5px;padding:7px;}
+  .sk-gridview .sk::before{content:"";height:5px;width:70%;border-radius:99px;background:var(--surface-3);}
+  .sk-gridview .sk::after{content:"";height:4px;width:50%;border-radius:99px;background:var(--surface-3);}
+  .sk-gridview .sk .bar{margin-top:auto;height:5px;border-radius:99px;background:var(--forest-soft);position:relative;overflow:hidden;}
+  .sk-gridview .sk .bar::after{content:"";position:absolute;left:0;top:0;bottom:0;width:60%;background:var(--forest);border-radius:99px;}
+
+  @media (max-width:900px){ .grid{grid-template-columns:1fr;} .hero h1{font-size:32px;} }
+</style>
+</head>
+<body>
+<div class="hub">
+  <div class="hub-top">
+    <div class="brandmark">
+      <div class="logo">P</div>
+      <div class="bt"><b>Patrimônio</b><span>Controle de Certificados</span></div>
+    </div>
+    <button class="theme-btn" data-theme-toggle type="button" aria-label="Alternar tema">
+      <span class="thumb" aria-hidden="true"></span><span>Tema</span>
+    </button>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow">Estudo de layout</div>
+    <h1>Escolha o novo visual</h1>
+    <p>Três conceitos + um mix recomendado, usando a mesma paleta e os dados de exemplo. Clique para testar filtros, busca, ordenação, tema e responsividade. Nada foi aplicado ao sistema ainda.</p>
+  </div>
+
+  <a class="mix" href="layout-d.html">
+    <div>
+      <div class="m-eyebrow">Recomendado · Mix</div>
+      <h2>Sidebar + tabela + cards em um só lugar</h2>
+      <p>Combina a navegação lateral do A, os indicadores do A/C e a tabela densa e ordenável do B — com um botão para alternar para a grade de cards do C.</p>
+    </div>
+    <span class="m-cta">Abrir o mix →</span>
+  </a>
+
+  <div class="grid">
+    <a class="concept" href="layout-a.html">
+      <div class="thumb">
+        <span class="tagline">A</span>
+        <div class="sk-side"><i></i><i></i><i></i><i></i></div>
+        <div class="sk-main">
+          <div class="sk-kpis"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+          <div class="sk-row"></div>
+          <div class="sk-row"></div>
+          <div class="sk-row"></div>
+        </div>
+      </div>
+      <div class="concept-body">
+        <h2>Painel com sidebar</h2>
+        <p>Menu lateral fixo com navegação e área principal com indicadores e lista. Visual de sistema administrativo moderno, com bastante hierarquia.</p>
+        <div class="best"><span>Dashboard</span><span>Hierarquia</span><span>Escalável</span></div>
+        <span class="btn primary">Abrir conceito A</span>
+      </div>
+    </a>
+
+    <a class="concept" href="layout-b.html">
+      <div class="thumb">
+        <span class="tagline">B</span>
+        <div class="sk-table">
+          <div class="th"><i style="width:22%"></i><i style="width:16%"></i><i style="width:14%"></i><i style="width:18%"></i></div>
+          <div class="tr"><i style="width:26%"></i><i style="width:18%"></i><i style="width:12%"></i><i style="width:20%"></i></div>
+          <div class="tr"><i style="width:22%"></i><i style="width:20%"></i><i style="width:14%"></i><i style="width:16%"></i></div>
+          <div class="tr"><i style="width:28%"></i><i style="width:14%"></i><i style="width:12%"></i><i style="width:22%"></i></div>
+          <div class="tr"><i style="width:24%"></i><i style="width:18%"></i><i style="width:14%"></i><i style="width:18%"></i></div>
+          <div class="tr"><i style="width:20%"></i><i style="width:22%"></i><i style="width:12%"></i><i style="width:20%"></i></div>
+        </div>
+      </div>
+      <div class="concept-body">
+        <h2>Planilha compacta</h2>
+        <p>Tabela densa com colunas ordenáveis, ideal para varrer centenas de certificados rapidamente. Mais próximo de uma planilha de controle.</p>
+        <div class="best"><span>Denso</span><span>Ordenável</span><span>Produtivo</span></div>
+        <span class="btn primary">Abrir conceito B</span>
+      </div>
+    </a>
+
+    <a class="concept" href="layout-c.html">
+      <div class="thumb">
+        <span class="tagline">C</span>
+        <div class="sk-gridview">
+          <div class="sk"><span class="bar"></span></div>
+          <div class="sk"><span class="bar"></span></div>
+          <div class="sk"><span class="bar"></span></div>
+          <div class="sk"><span class="bar"></span></div>
+          <div class="sk"><span class="bar"></span></div>
+          <div class="sk"><span class="bar"></span></div>
+        </div>
+      </div>
+      <div class="concept-body">
+        <h2>Grade de cards</h2>
+        <p>Certificados em cartões num mosaico responsivo, com destaque visual para status e validade. Visual mais leve e amigável.</p>
+        <div class="best"><span>Visual</span><span>Amigável</span><span>Responsivo</span></div>
+        <span class="btn primary">Abrir conceito C</span>
+      </div>
+    </a>
+  </div>
+
+  <p class="note">Dica: os previews funcionam abrindo os arquivos direto no navegador (dados de exemplo) ou com um servidor local (dados reais de test/BKP.json).</p>
+</div>
+
+<script src="common.js"></script>
+<script>PreviewUI.initTheme();</script>
+</body>
+</html>

@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Certificados - Planilha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+/* --- Tokens da paleta original (mantidas) --- */
+:root{
+  --ink:#1B2A4A;
+  --surface:#FFFDF8;
+  --surface-2:#F1E9D8;
+  --surface-3:#E8DDC7;
+  --ink-soft:#475069;
+  --ink-muted:#8A8475;
+  --line:#DCD2BC;
+  --line-strong:#C5B8A0;
+
+  --primary:#1B2A4A;
+  --primary-2:#2E3E60;
+  --primary-soft:rgba(27,42,74,0.10);
+  --primary-text:#FFFDF8;
+
+  --oxblood:#7A2E2E;
+  --oxblood-soft:rgba(122,46,46,0.10);
+  --amber:#B8802A;
+  --amber-soft:rgba(184,128,42,0.12);
+  --gold:#8A6B3E;
+  --gold-soft:rgba(138,107,62,0.12);
+  --forest:#2F5233;
+  --forest-soft:rgba(47,82,51,0.10);
+
+  --shadow-1:0 1px 2px rgba(27,42,74,0.06), 0 6px 20px rgba(27,42,74,0.05);
+  --shadow-2:0 4px 14px rgba(27,42,74,0.10), 0 10px 30px rgba(27,42,74,0.08);
+  --radius:14px;
+  --radius-sm:10px;
+}
+:root[data-theme="dark"]{
+  --ink:#E9EEF8;
+  --surface:#161C2E;
+  --surface-2:#1C2438;
+  --surface-3:#222B43;
+  --ink-soft:#A6B0C8;
+  --ink-muted:#6E7A96;
+  --line:#2A3349;
+  --line-strong:#3A455F;
+
+  --primary:#5B8CFF;
+  --primary-2:#3D72F0;
+  --primary-soft:rgba(91,140,255,0.15);
+  --primary-text:#0E1320;
+
+  --oxblood:#FF5E78;
+  --oxblood-soft:rgba(255,94,120,0.14);
+  --amber:#FFB454;
+  --amber-soft:rgba(255,180,84,0.14);
+  --gold:#E0B875;
+  --gold-soft:rgba(224,184,117,0.14);
+  --forest:#3DD68C;
+  --forest-soft:rgba(61,214,140,0.14);
+
+  --shadow-1:0 1px 2px rgba(0,0,0,0.20), 0 6px 20px rgba(0,0,0,0.25);
+  --shadow-2:0 8px 30px rgba(0,0,0,0.35);
+  --radius:14px;
+  --radius-sm:10px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:var(--surface-2);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  line-height:1.5;
+}
+.wrap{max-width:1160px;margin:0 auto;padding:20px 24px;}
+
+/* --- Header / Topbar panorâmico --- */
+.page-header{
+  display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--line);
+}
+.brand{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.brand img{
+  height:56px;width:auto;border-radius:6px;filter:drop-shadow(0 1px 4px rgba(0,0,0,0.3)) saturate(1.05);
+}
+.brand-text{display:flex;flex-direction:column;gap:2px;}
+.brand-eyebrow{
+  font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);
+}
+.brand h1{
+  font-family:'Fraunces',serif;font-size:28px;font-weight:600;letter-spacing:-.3px;margin:0;color:var(--ink);
+}
+.brand-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+
+/* --- KPIs em linha única, no topo --- */
+.kpi-strip{
+  display:flex;gap:14px;margin:20px 0;padding:14px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);
+  box-shadow:var(--shadow-1);flex-wrap:wrap;
+}
+.kpi-seg{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:0 12px;cursor:pointer;transition:background .15s ease,transform .15s ease;
+}
+.kpi-seg:hover{background:var(--surface-2);transform:translateY(-2px);}
+.kpi-seg.active{background:var(--primary-soft);border-radius:var(--radius);padding:6px 10px;}
+.kpi-seg .ico{font-size:22px;}
+.kpi-seg .num{
+  font-family:'Fraunces',serif;font-size:24px;font-weight:700;line-height:1;color:var(--ink);
+}
+.kpi-seg .lbl{
+  font-size:10px;font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);
+}
+
+/* --- Tabela de certificados --- */
+.table-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-1);overflow:hidden;}
+.table-tools{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.table-tools h2{font-family:'Fraunces',serif;font-size:18px;font-weight:600;}
+.table-tools .count{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-muted);margin-left:8px;}
+.table-scroll{overflow:auto;max-height:calc(100vh - 300px);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{
+  position:sticky;top:0;z-index:2;background:var(--surface-2);
+  text-align:left;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--ink-soft);padding:11px 14px;
+  border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;
+}
+thead th:hover{color:var(--ink);}
+thead th .arrow{opacity:.35;font-size:9px;margin-left:3px;}
+thead th.sorted{color:var(--ink);}
+thead th.sorted .arrow{opacity:1;color:var(--primary);}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle;}
+tbody tr{transition:background .12s ease;}
+tbody tr:hover{background:var(--surface-2);}
+tbody tr:last-child td{border-bottom:none;}
+.cell-name{font-weight:600;color:var(--ink);line-height:1.25;}
+.cell-doc{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-muted);margin-top:2px;}
+.cell-tit{color:var(--ink-soft);font-size:12.5px;}
+.chip{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap;}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+.mono b{color:var(--ink);font-weight:600;}
+.days{font-family:'Fraunces',serif;font-weight:700;font-size:15px;white-space:nowrap;}
+.days .u{font-family:'IBM Plex Mono',monospace;font-size:8.5px;font-weight:500;color:var(--ink-muted);margin-left:3px;letter-spacing:.03em;}
+
+/* Responsivo */
+@media (max-width:1000px){
+  .page-header{flex-direction:column;align-items:flex-start;gap:12px;}
+  .kpi-strip{margin:12px 0;}
+}
+
+/* Redução de movimento */
+@media (prefers-reduced-motion: reduce){
+  *{transition:none !important;animation:none !important;}
+}
+
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tools input{min-width:220px}
+.btn{border:1px solid var(--line-strong);border-radius:8px;padding:8px 11px;background:var(--surface);color:var(--ink);cursor:pointer;font:500 12px Inter,sans-serif}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-text)}
+.btn.danger{color:var(--oxblood);border-color:var(--oxblood)}
+.sel{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);color:var(--ink);font:12px Inter,sans-serif}
+.empty-cell{text-align:center;padding:30px;color:var(--ink-muted)}
+.row-actions{white-space:nowrap}
+.row-actions .btn{margin:2px}
+.status-vencido{color:var(--oxblood);border-color:var(--oxblood)}
+.status-urgente,.status-atencao{color:var(--amber);border-color:var(--amber)}
+.status-ok,.status-proximo{color:var(--forest);border-color:var(--forest)}
+#trashContainer{display:none;flex-direction:column;gap:14px;margin-top:16px}
+#certForm .field{margin:12px 0}
+#certForm input,#certForm select,#certForm textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:13px Inter,sans-serif}
+#certForm label{display:block;margin-bottom:5px;font-size:12px;color:var(--ink-soft)}
+.overlay{display:none;position:fixed;inset:0;background:rgba(10,15,25,.55);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.modal{position:relative;width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-2)}
+.modal h2{font-family:Fraunces,serif;margin-bottom:14px}
+.modal-close{float:right;border:0;background:none;color:var(--ink);font-size:25px;cursor:pointer}
+.modal-actions{display:flex;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.modal-actions .right{display:flex;gap:8px}
+.auto-save-indicator{display:none;color:var(--forest);font-size:12px}
+.auto-save-indicator.show{display:block}
+.socios-error{color:var(--oxblood)}
+.socio-row{padding:10px 0;border-bottom:1px solid var(--line)}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 0;color:var(--ink-muted);font-size:12px}
+.footer-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:700px){.wrap{padding:14px}.table-tools{align-items:flex-start}.tools{width:100%}.tools>*{flex:1}.table-scroll{max-height:none}table{min-width:850px}.page-header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header / Topbar panorâmico -->
+  <header class="page-header">
+    <div class="brand">
+      <img alt="Patrimônio Escritório de Contabilidade" loading="eager" src="https://patrimonioesc.com.br/wp-content/themes/yootheme/cache/95/Patrimonio-Contabilidade-951baf8c.webp" width="400" height="100">
+      <div class="brand-text">
+        <p class="brand-eyebrow">Escritório Patrimônio &reg; Registro interno &middot; Documentos Digitais</p>
+        <h1>Controle de Certificados</h1>
+        <p class="brand-sub">e-CPF &middot; e-CNPJ &middot; modelos A1 e A3 &mdash; validade e respons&aacute;veis</p>
+        <p class="brand-eyebrow">Made by: &middot; Vitor Giordani Rabello</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="today-badge">
+        <span>HOJE</span>
+        <b id="todayLabel">--</b>
+      </div>
+      <button type="button" class="theme-toggle" id="btnTheme" aria-label="Alternar tema claro/escuro" title="Alternar tema claro/escuro">
+        <span class="toggle-icon-sun" aria-hidden="true"></span>
+        <span class="toggle-icon-moon" aria-hidden="true">
+          <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span>
+        </span>
+        <span class="toggle-knob"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- KPIs em linha única -->
+  <div class="kpi-strip">
+    <div class="kpi-seg" data-filter="" aria-label="Total">
+      <div class="ico">🔑</div>
+      <div class="num" id="statTotal">0</div>
+      <div class="lbl">Total</div>
+    </div>
+    <div class="kpi-seg" data-filter="vencido" aria-label="Vencidos">
+      <div class="ico">⚠️</div>
+      <div class="num" id="statVencido">0</div>
+      <div class="lbl">Vencidos</div>
+    </div>
+    <div class="kpi-seg" data-filter="vencendo30" aria-label="Vencem em 30 dias">
+      <div class="ico">⏳</div>
+      <div class="num" id="statProximo">0</div>
+      <div class="lbl">Vencem em 30 dias</div>
+    </div>
+    <div class="kpi-seg" data-filter="emdia" aria-label="Em dia">
+      <div class="ico">✅</div>
+      <div class="num" id="statOk">0</div>
+      <div class="lbl">Em dia</div>
+    </div>
+  </div>
+
+  <!-- Tabela principal -->
+  <main class="main-wrapper">
+    <section class="table-card">
+      <div class="table-tools">
+        <div><h2>Certificados</h2><span class="count" id="count">0 certificados cadastrados</span></div>
+        <div class="tools">
+          <input type="search" id="searchInput" class="sel" placeholder="Buscar certificado, titular ou documento..." aria-label="Buscar certificados">
+          <button type="button" class="btn primary small" id="btnNew">＋ Novo certificado</button>
+          <button type="button" class="btn ghost small" id="btnTrash">🗑 Lixeira</button>
+          <select class="sel" id="filterStatus" aria-label="Filtrar status">
+            <option value="">Todos</option>
+            <option value="vencido">Vencidos</option>
+            <option value="vencendo30">Vencem em 30 dias</option>
+            <option value="proximo">Próximo (31-60)</option>
+            <option value="emdia">Em dia</option>
+          </select>
+          <select class="sel" id="filterTipo" aria-label="Filtrar tipo">
+            <option value="">Todos</option>
+            <option value="e-CPF">e-CPF</option>
+            <option value="e-CNPJ">e-CNPJ</option>
+            <option value="NF-e">NF-e</option>
+            <option value="SSL">SSL</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="nome">Certificado <span class="arrow">▲</span></th>
+              <th data-sort="titular">Titular <span class="arrow">▲</span></th>
+              <th>Tipo</th>
+              <th data-sort="vencimento">Vencimento <span class="arrow">▲</span></th>
+              <th>Status</th>
+              <th data-sort="dias">Dias <span class="arrow">▲</span></th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="listContainer"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lixeira -->
+  <div class="list" id="trashContainer" style="display:none;"></div>
+
+  <!-- Sócios Overlay -->
+  <div class="overlay" id="sociosOverlay">
+    <div class="modal" style="max-width:640px;">
+      <button type="button" class="modal-close" id="btnSociosCloseTop" aria-label="Fechar">&times;</button>
+      <h2 id="sociosTitle">Sócios</h2>
+      <div id="sociosBody" style="min-height:120px;">Carregando...</div>
+      <div class="socios-section" id="sociosSection"><div class="socios-loading">Carregando...</div></div>
+      <div class="modal-actions">
+        <div class="left"></div>
+        <div class="right">
+          <button type="button" class="btn ghost small" id="btnSociosClose">Fechar</button>
+          <button type="button" class="btn primary small" id="btnSociosBack">&#8592; Voltar ao menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Certificado -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <button type="button" class="modal-close" id="btnCloseTop" aria-label="Fechar">&times;</button>
+      <h2 id="modalTitle">Novo certificado</h2>
+      <form id="certForm">
+        <input type="hidden" id="certId">
+        <div class="field"><label for="f_nome">Apelido do certificado</label><input type="text" id="f_nome" placeholder="Ex: e-CNPJ Matriz, e-CPF Diretor..." required></div>
+        <div class="field"><label for="f_titular">Titular</label><input type="text" id="f_titular" placeholder="Nome ou razão social" required></div>
+        <div class="field"><label for="f_documento">CPF / CNPJ</label><input type="text" id="f_documento" placeholder="000.000.000-00"></div>
+        <div class="field"><label for="f_tipo">Tipo</label><select id="f_tipo"><option>e-CPF</option><option>e-CNPJ</option><option>NF-e</option><option>SSL</option><option>Outro</option></select></div>
+        <div class="field"><label for="f_modelo">Modelo</label><select id="f_modelo"><option>A1</option><option>A3</option></select></div>
+        <div class="field"><label for="f_emissao">Data de emissão</label><input type="date" id="f_emissao"></div>
+        <div class="field"><label for="f_vencimento">Data de vencimento</label><input type="date" id="f_vencimento" required></div>
+        <div class="field"><label for="f_emissora">Autoridade certificadora / Emissora</label><input type="text" id="f_emissora" placeholder="Ex: Serasa, Certisign, Soluti..."></div>
+        <div class="field"><label for="f_responsavel">Responsável interno</label><input type="text" id="f_responsavel" placeholder="Quem cuida da renovação"></div>
+        <div class="field"><label for="f_obs">Observações</label><textarea id="f_obs" rows="2" placeholder="Local de armazenamento do token, senha em cofre, etc."></textarea></div>
+        <div class="auto-save-indicator" id="autoSaveIndicator">&#10003; Salvo automaticamente</div>
+        <div class="modal-actions">
+          <div class="left">
+            <button type="button" class="btn danger small" id="btnDelete" style="display:none;">🗑️ Excluir</button>
+            <button type="button" class="btn ghost small" id="btnRestore" style="display:none;">♻️ Restaurar</button>
+            <button type="button" class="btn danger small" id="btnDeletePermanent" style="display:none;">🗑️ Excluir permanentemente</button>
+          </div>
+          <div class="right">
+            <button type="button" class="btn ghost small" id="btnCancel">Cancelar</button>
+            <button type="submit" class="btn primary small">💾 Salvar certificado</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin PIN -->
+  <div class="overlay" id="adminOverlay">
+    <div class="modal" style="max-width:420px;">
+      <h2>&#128274; Modo administrador</h2>
+      <p style="font-size:13px;color:var(--ink-soft);margin:0 0 14px;line-height:1.5;">Digite o PIN para desbloquear a edição de certificados.</p>
+      <div class="field"><label for="adminPin">PIN</label><input type="password" id="adminPin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Digite o PIN" autocomplete="off" style="font-family:'IBM Plex Mono',monospace;letter-spacing:.4em;text-align:center;font-size:18px;"></div>
+      <div class="modal-actions"><div class="left"><button type="button" class="btn danger small" id="btnAdminLogout" style="display:none;">🚪 Sair do modo admin</button></div><div class="right"><button type="button" class="btn ghost small" id="btnAdminCancel">Cancelar</button><button type="button" class="btn primary small" id="btnAdminConfirm">🔓 Desbloquear</button></div></div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept="application/json">
+
+  <footer>
+    <span id="footerCount">0 certificados cadastrados</span>
+    <span class="footer-actions">
+      <button type="button" class="btn ghost small" id="btnExport">⬇️ Exportar backup (.json)</button>
+      <button type="button" class="btn ghost small" id="btnImport">⬆️ Importar backup</button>
+    </span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'certificados_escritorio';
+  const TRASH_KEY = 'certificados_lixeira';
+  const THEME_KEY = 'certs_theme';
+  const API_BASE = 'https://brasilapi.com.br/api/cnpj/v1';
+
+  let certs = loadArray(STORAGE_KEY);
+  let deletedCerts = loadArray(TRASH_KEY);
+  let showingTrash = false;
+  let sortState = { key: 'vencimento', direction: 'asc' };
+
+  const $ = id => document.getElementById(id);
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+  })[ch]);
+
+  function loadArray(key) {
+    try {
+      const value = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(value) ? value : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(certs));
+    localStorage.setItem(TRASH_KEY, JSON.stringify(deletedCerts));
+  }
+
+  function uid() {
+    return `c_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  }
+
+  function onlyDigits(value) {
+    return String(value || '').replace(/\D/g, '');
+  }
+
+  function parseDate(value) {
+    if (!value) return null;
+    const [year, month, day] = value.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function daysUntil(value) {
+    const target = parseDate(value);
+    if (!target) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    target.setHours(0, 0, 0, 0);
+    return Math.round((target - today) / 86400000);
+  }
+
+  function getCurrentTheme() {
+    return localStorage.getItem(THEME_KEY) || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  }
+
+  function applyTheme(theme) {
+    if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+  }
+
+  function toggleTheme() {
+    const next = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  }
+
+  function statusOf(value) {
+    const days = daysUntil(value);
+    if (days === null) return { key: 'sem-data', label: 'SEM DATA', days: null };
+    if (days < 0) return { key: 'vencido', label: 'VENCIDO', days };
+    if (days <= 15) return { key: 'urgente', label: 'URGENTE', days };
+    if (days <= 30) return { key: 'atencao', label: 'ATENÇÃO', days };
+    if (days <= 60) return { key: 'proximo', label: 'PRÓXIMO', days };
+    return { key: 'ok', label: 'EM DIA', days };
+  }
+
+  function formatDate(value) {
+    if (!value) return '—';
+    const date = parseDate(value);
+    return date ? date.toLocaleDateString('pt-BR') : '—';
+  }
+
+  function formatDays(status) {
+    if (status.days === null) return '—';
+    if (status.days < 0) return `${Math.abs(status.days)} dia(s) vencido(s)`;
+    return `${status.days} dia(s)`;
+  }
+
+  function updateStats() {
+    const statuses = certs.map(cert => statusOf(cert.vencimento));
+    $('statTotal').textContent = certs.length;
+    $('statVencido').textContent = statuses.filter(s => s.key === 'vencido').length;
+    $('statProximo').textContent = statuses.filter(s => ['urgente', 'atencao'].includes(s.key)).length;
+    $('statOk').textContent = statuses.filter(s => ['ok', 'proximo'].includes(s.key)).length;
+    $('footerCount').textContent = `${certs.length} certificado(s) cadastrado(s)`;
+  }
+
+  function sortRows(rows) {
+    const { key, direction } = sortState;
+    return rows.sort((a, b) => {
+      const av = key === 'dias' ? (daysUntil(a.vencimento) ?? Infinity) : String(a[key] ?? '');
+      const bv = key === 'dias' ? (daysUntil(b.vencimento) ?? Infinity) : String(b[key] ?? '');
+      const result = typeof av === 'number' ? av - bv : av.localeCompare(bv, 'pt-BR', { sensitivity: 'base' });
+      return direction === 'asc' ? result : -result;
+    });
+  }
+
+  function render() {
+    const tbody = $('listContainer');
+    const trash = $('trashContainer');
+    const search = ($('searchInput')?.value || '').trim().toLocaleLowerCase('pt-BR');
+    const statusFilter = $('filterStatus').value;
+    const typeFilter = $('filterTipo').value;
+
+    if (showingTrash) {
+      $('main-wrapper')?.classList.add('hidden');
+      document.querySelector('.table-card').style.display = 'none';
+      trash.style.display = 'flex';
+      renderTrash();
+      $('count').textContent = `${deletedCerts.length} na lixeira`;
+      $('footerCount').textContent = `${deletedCerts.length} certificado(s) na lixeira`;
+      return;
+    }
+
+    document.querySelector('.table-card').style.display = '';
+    trash.style.display = 'none';
+    tbody.innerHTML = '';
+
+    let rows = certs.filter(cert => {
+      const text = [cert.nome, cert.titular, cert.documento].join(' ').toLocaleLowerCase('pt-BR');
+      const matchesSearch = !search || text.includes(search) || onlyDigits(cert.documento).includes(onlyDigits(search));
+      const status = statusOf(cert.vencimento);
+      const matchesStatus = !statusFilter ||
+        (statusFilter === 'vencendo30' ? ['urgente', 'atencao'].includes(status.key) :
+         statusFilter === 'emdia' ? ['ok', 'proximo'].includes(status.key) :
+         statusFilter === 'proximo' ? status.key === 'proximo' : status.key === statusFilter);
+      const matchesType = !typeFilter || cert.tipo === typeFilter;
+      return matchesSearch && matchesStatus && matchesType;
+    });
+
+    sortRows(rows);
+
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">Nenhum certificado encontrado.</td></tr>';
+    } else {
+      tbody.innerHTML = rows.map(cert => {
+        const status = statusOf(cert.vencimento);
+        return `<tr>
+          <td><div class="cell-name">${escapeHtml(cert.nome || 'Sem nome')}</div><div class="cell-doc">${escapeHtml(cert.documento || '')}</div></td>
+          <td>${escapeHtml(cert.titular || '—')}</td>
+          <td><span class="chip">${escapeHtml(cert.tipo || '—')} · ${escapeHtml(cert.modelo || '—')}</span></td>
+          <td class="mono">${formatDate(cert.vencimento)}</td>
+          <td><span class="chip status-${status.key}">${status.label}</span></td>
+          <td class="days">${formatDays(status)}</td>
+          <td class="row-actions">
+            <button type="button" class="btn ghost small" data-edit="${escapeHtml(cert.id)}">Editar</button>
+            ${cert.tipo === 'e-CNPJ' ? `<button type="button" class="btn ghost small" data-socios="${escapeHtml(cert.id)}">Sócios</button>` : ''}
+            <button type="button" class="btn danger small" data-delete="${escapeHtml(cert.id)}" aria-label="Enviar para a lixeira">Excluir</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    $('count').textContent = `${rows.length} de ${certs.length} certificado(s)`;
+    updateStats();
+  }
+
+  function renderTrash() {
+    const trash = $('trashContainer');
+    if (!deletedCerts.length) {
+      trash.innerHTML = '<div class="empty"><div class="big">Lixeira vazia</div><div>Os certificados excluídos aparecerão aqui.</div></div>';
+      return;
+    }
+    trash.innerHTML = `<section class="table-card"><div class="table-tools"><h2>Lixeira</h2><button type="button" class="btn ghost small" id="btnBackFromTrash">← Voltar</button></div>
+      <div class="table-scroll"><table><thead><tr><th>Certificado</th><th>Titular</th><th>Tipo</th><th>Excluído em</th><th>Ações</th></tr></thead><tbody>
+      ${deletedCerts.map(cert => `<tr>
+        <td>${escapeHtml(cert.nome || '—')}</td><td>${escapeHtml(cert.titular || '—')}</td>
+        <td>${escapeHtml(cert.tipo || '—')}</td><td>${cert.deleted_at ? new Date(cert.deleted_at).toLocaleString('pt-BR') : '—'}</td>
+        <td><button type="button" class="btn ghost small" data-restore="${escapeHtml(cert.id)}">Restaurar</button>
+        <button type="button" class="btn danger small" data-permanent="${escapeHtml(cert.id)}">Excluir definitivamente</button></td>
+      </tr>`).join('')}
+      </tbody></table></div></section>`;
+    $('btnBackFromTrash')?.addEventListener('click', () => toggleTrash(false));
+  }
+
+  function toggleTrash(show) {
+    showingTrash = show;
+    $('btnTrash').textContent = show ? '← Voltar' : '🗑 Lixeira';
+    render();
+  }
+
+  function openModal(id = '') {
+    $('certForm').reset();
+    $('certId').value = '';
+    $('btnDelete').style.display = id ? 'inline-block' : 'none';
+    $('modalTitle').textContent = id ? 'Editar certificado' : 'Novo certificado';
+    if (id) {
+      const cert = certs.find(item => item.id === id);
+      if (!cert) return;
+      $('certId').value = cert.id;
+      $('f_nome').value = cert.nome || '';
+      $('f_titular').value = cert.titular || '';
+      $('f_documento').value = cert.documento || '';
+      $('f_tipo').value = cert.tipo || 'e-CPF';
+      $('f_modelo').value = cert.modelo || 'A1';
+      $('f_emissao').value = cert.emissao || '';
+      $('f_vencimento').value = cert.vencimento || '';
+      $('f_emissora').value = cert.emissora || '';
+      $('f_responsavel').value = cert.responsavel || '';
+      $('f_obs').value = cert.obs || '';
+    }
+    $('autoSaveIndicator').classList.remove('show');
+    $('overlay').classList.add('show');
+  }
+
+  function closeModal() {
+    $('overlay').classList.remove('show');
+  }
+
+  function getFormData() {
+    const id = $('certId').value || uid();
+    const nome = $('f_nome').value.trim();
+    const titular = $('f_titular').value.trim();
+    const vencimento = $('f_vencimento').value;
+    if (!nome || !titular || !vencimento) return null;
+    return {
+      id, nome, titular,
+      documento: $('f_documento').value.trim(),
+      tipo: $('f_tipo').value,
+      modelo: $('f_modelo').value,
+      emissao: $('f_emissao').value,
+      vencimento,
+      emissora: $('f_emissora').value.trim(),
+      responsavel: $('f_responsavel').value.trim(),
+      obs: $('f_obs').value.trim()
+    };
+  }
+
+  function moveToTrash(id) {
+    const index = certs.findIndex(cert => cert.id === id);
+    if (index < 0) return;
+    const [cert] = certs.splice(index, 1);
+    cert.deleted_at = new Date().toISOString();
+    deletedCerts.push(cert);
+    save();
+    closeModal();
+    render();
+  }
+
+  function restoreFromTrash(id) {
+    const index = deletedCerts.findIndex(cert => cert.id === id);
+    if (index < 0) return;
+    const [cert] = deletedCerts.splice(index, 1);
+    delete cert.deleted_at;
+    certs.push(cert);
+    save();
+    render();
+  }
+
+  function permanentDelete(id) {
+    if (!confirm('Excluir permanentemente? Esta ação não pode ser desfeita.')) return;
+    deletedCerts = deletedCerts.filter(cert => cert.id !== id);
+    save();
+    render();
+  }
+
+  async function openSocios(id) {
+    const cert = certs.find(item => item.id === id);
+    if (!cert) return;
+    const cnpj = onlyDigits(cert.documento);
+    if (cnpj.length !== 14) {
+      alert('Informe um CNPJ válido com 14 dígitos no cadastro.');
+      return;
+    }
+
+    $('sociosTitle').textContent = `Sócios — ${cert.nome || cert.titular}`;
+    $('sociosBody').innerHTML = '<p>Consultando dados na BrasilAPI...</p>';
+    $('sociosOverlay').classList.add('show');
+
+    try {
+      const response = await fetch(`${API_BASE}/${cnpj}`, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error(`A consulta retornou HTTP ${response.status}.`);
+      const data = await response.json();
+      const socios = Array.isArray(data.qsa) ? data.qsa : [];
+      const rows = socios.length ? socios.map(socio => `
+        <div class="socio-row">
+          <strong>${escapeHtml(socio.nome_socio || socio.nome || 'Nome não informado')}</strong>
+          <div>${escapeHtml(socio.qualificacao_socio || socio.qualificacao || 'Qualificação não informada')}</div>
+        </div>`).join('') : '<p>Nenhum sócio foi retornado pela API.</p>';
+
+      $('sociosBody').innerHTML = `
+        <p><strong>Razão social:</strong> ${escapeHtml(data.razao_social || cert.titular)}</p>
+        <p><strong>CNPJ:</strong> ${escapeHtml(cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5'))}</p>
+        <h3>Quadro societário (${socios.length})</h3>${rows}`;
+    } catch (error) {
+      $('sociosBody').innerHTML = `<p class="socios-error">Não foi possível consultar os sócios: ${escapeHtml(error.message)}</p>`;
+    }
+  }
+
+  function exportBackup() {
+    const backup = { certificados: certs, lixeira: deletedCerts, exportado_em: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `backup-certificados-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importBackup(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        const importedCerts = Array.isArray(imported) ? imported : imported.certificados;
+        const importedTrash = Array.isArray(imported.lixeira) ? imported.lixeira : [];
+        if (!Array.isArray(importedCerts)) throw new Error('Estrutura de backup inválida.');
+
+        if (!confirm('Deseja substituir os certificados atuais pelos dados do backup?')) return;
+        certs = importedCerts.map(cert => ({ ...cert, id: cert.id || uid() }));
+        deletedCerts = importedTrash.map(cert => ({ ...cert, id: cert.id || uid() }));
+        save();
+        render();
+        alert('Backup importado com sucesso.');
+      } catch (error) {
+        alert(`Não foi possível importar o backup: ${error.message}`);
+      } finally {
+        $('fileInput').value = '';
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function applyTheme(theme) {
+    if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    else document.documentElement.removeAttribute('data-theme');
+  }
+
+
+  // Consulta de sócios pela BrasilAPI
+  async function openSocios(id) {
+    const cert = certs.find(item => item.id === id);
+    if (!cert) return;
+
+    const cnpj = onlyDigits(cert.documento);
+    if (cnpj.length !== 14) {
+      alert('CNPJ inválido. Verifique o documento cadastrado.');
+      return;
+    }
+
+    $('sociosTitle').textContent = `Sócios — ${cert.nome || cert.titular || cnpj}`;
+    $('sociosBody').innerHTML = '<div class="socios-loading">Consultando BrasilAPI...</div>';
+    $('sociosOverlay').classList.add('show');
+
+    try {
+      const response = await fetch(`${API_BASE}/${cnpj}`, {
+        headers: { Accept: 'application/json' }
+      });
+
+      if (!response.ok) {
+        let message = `Erro HTTP ${response.status}`;
+        try {
+          const errorData = await response.json();
+          message = errorData.message || errorData.error || message;
+        } catch (_) {}
+        throw new Error(message);
+      }
+
+      const data = await response.json();
+      renderSocios(data, cert, cnpj);
+    } catch (error) {
+      $('sociosBody').innerHTML =
+        `<div class="socios-error">⚠ Falha na consulta: ${escapeHtml(error.message)}<br>Verifique sua conexão e tente novamente.</div>`;
+    }
+  }
+
+  function renderSocios(data, cert, cnpj) {
+    const socios = Array.isArray(data.qsa) ? data.qsa : [];
+    const cnpjFormatado = cnpj.replace(
+      /^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,
+      '$1.$2.$3/$4-$5'
+    );
+    const formatApiDate = value => {
+      if (!value) return '—';
+      const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+      return match ? `${match[3]}/${match[2]}/${match[1]}` : String(value);
+    };
+
+    let html = `
+      <div class="socios-header">
+        <div><span>Razão social:</span> <b>${escapeHtml(data.razao_social || cert.titular || '—')}</b></div>
+        <div><span>CNPJ:</span> <b>${escapeHtml(cnpjFormatado)}</b></div>
+        <div><span>Abertura:</span> <b>${escapeHtml(formatApiDate(data.data_inicio_atividade))}</b></div>
+        <div><span>Situação:</span> <b>${escapeHtml(data.descricao_situacao_cadastral || data.situacao_cadastral || '—')}</b></div>
+        ${data.nome_fantasia ? `<div><span>Nome fantasia:</span> <b>${escapeHtml(data.nome_fantasia)}</b></div>` : ''}
+        ${data.natureza_juridica ? `<div><span>Natureza jurídica:</span> <b>${escapeHtml(data.natureza_juridica)}</b></div>` : ''}
+        ${data.capital_social ? `<div><span>Capital social:</span> <b>R$ ${escapeHtml(String(data.capital_social))}</b></div>` : ''}
+      </div>
+    `;
+
+    if (socios.length === 0) {
+      html += '<div class="socios-empty">Nenhum sócio foi retornado pela API.</div>';
+    } else {
+      html += `
+        <div class="socios-list">
+          <h3>Quadro societário (${socios.length})</h3>
+          <table>
+            <thead><tr><th>Nome</th><th>Qualificação</th></tr></thead>
+            <tbody>
+              ${socios.map(socio => `
+                <tr>
+                  <td>${escapeHtml(socio.nome_socio || socio.nome || '—')}</td>
+                  <td>${escapeHtml(socio.qualificacao_socio || socio.qualificacao || '—')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    $('sociosBody').innerHTML = html;
+  }
+
+  // Eventos principais
+  $('btnNew').addEventListener('click', () => openModal());
+  $('btnTrash').addEventListener('click', () => toggleTrash(!showingTrash));
+  $('btnCancel').addEventListener('click', closeModal);
+  $('btnCloseTop').addEventListener('click', closeModal);
+  $('overlay').addEventListener('click', event => {
+    if (event.target === $('overlay')) closeModal();
+  });
+
+  $('certForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const data = getFormData();
+    if (!data) {
+      alert('Preencha o apelido, o titular e a data de vencimento.');
+      return;
+    }
+    const index = certs.findIndex(cert => cert.id === data.id);
+    if (index >= 0) certs[index] = data;
+    else certs.push(data);
+    save();
+    closeModal();
+    render();
+  });
+
+  $('btnDelete').addEventListener('click', () => {
+    const id = $('certId').value;
+    if (id && confirm('Enviar este certificado para a lixeira?')) moveToTrash(id);
+  });
+
+  $('searchInput').addEventListener('input', render);
+  $('filterStatus').addEventListener('change', render);
+  $('filterTipo').addEventListener('change', render);
+
+  document.querySelectorAll('thead th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort;
+      if (sortState.key === key) sortState.direction = sortState.direction === 'asc' ? 'desc' : 'asc';
+      else sortState = { key, direction: 'asc' };
+      render();
+    });
+  });
+
+  document.addEventListener('click', event => {
+    const edit = event.target.closest('[data-edit]');
+    const del = event.target.closest('[data-delete]');
+    const socios = event.target.closest('[data-socios]');
+    const restore = event.target.closest('[data-restore]');
+    const permanent = event.target.closest('[data-permanent]');
+
+    if (edit) openModal(edit.dataset.edit);
+    if (del && confirm('Enviar este certificado para a lixeira?')) moveToTrash(del.dataset.delete);
+    if (socios) openSocios(socios.dataset.socios);
+    if (restore) restoreFromTrash(restore.dataset.restore);
+    if (permanent) permanentDelete(permanent.dataset.permanent);
+  });
+
+  $('btnExport').addEventListener('click', exportBackup);
+  $('btnImport').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', event => {
+    const file = event.target.files?.[0];
+    if (file) importBackup(file);
+  });
+
+  $('btnSociosClose').addEventListener('click', () => $('sociosOverlay').classList.remove('show'));
+  $('btnSociosCloseTop').addEventListener('click', () => $('sociosOverlay').classList.remove('show'));
+  $('btnSociosBack').addEventListener('click', () => $('sociosOverlay').classList.remove('show'));
+  $('sociosOverlay').addEventListener('click', event => {
+    if (event.target === $('sociosOverlay')) $('sociosOverlay').classList.remove('show');
+  });
+
+  $('btnTheme').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  applyTheme(savedTheme || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  // Data atual no cabeçalho
+  $('todayLabel').textContent = new Date().toLocaleDateString('pt-BR', {
+    weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

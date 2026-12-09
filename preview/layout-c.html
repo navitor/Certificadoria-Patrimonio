@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conceito C — Grade de cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+  body{padding:0 0 110px;}
+  .shell{max-width:1240px;margin:0 auto;padding:0 24px;}
+  .hero{
+    background:
+      radial-gradient(700px 240px at 12% -40%, var(--primary-soft), transparent 70%),
+      linear-gradient(180deg, var(--surface), transparent);
+    border-bottom:1px solid var(--line);
+    padding:26px 0 22px;margin-bottom:22px;
+  }
+  .hero-in{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;}
+  .hero h1{font-family:'Fraunces',serif;font-size:30px;font-weight:600;letter-spacing:-.4px;margin-top:10px;}
+  .hero .sub{color:var(--ink-soft);font-size:13.5px;margin-top:4px;}
+  .hero-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .hero-actions .search{width:300px;}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+  .kpi{
+    display:flex;flex-direction:column;gap:8px;text-align:left;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+    cursor:pointer;box-shadow:var(--shadow-1);position:relative;overflow:hidden;
+    transition:box-shadow .18s ease,transform .18s ease,border-color .18s ease;
+  }
+  .kpi:hover{box-shadow:var(--shadow-2);transform:translateY(-2px);}
+  .kpi.active{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft),var(--shadow-2);}
+  .kpi .top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .kpi .lbl{font-size:11px;font-family:'IBM Plex Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);}
+  .kpi .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;background:var(--primary-soft);}
+  .kpi[data-filter="vencido"] .ico{background:var(--oxblood-soft);}
+  .kpi[data-filter="vencendo30"] .ico{background:var(--amber-soft);}
+  .kpi[data-filter="emdia"] .ico{background:var(--forest-soft);}
+  .kpi .num{font-family:'Fraunces',serif;font-size:30px;font-weight:700;line-height:1;}
+
+  .filters{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);
+    border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .chip-btn:hover{background:var(--surface-2);}
+  .chip-btn.active{background:var(--primary);color:var(--primary-text);border-color:var(--primary);}
+  .filters .right{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--ink-muted);font-family:'IBM Plex Mono',monospace;}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow-1);overflow:hidden;position:relative;
+    display:flex;flex-direction:column;
+    transition:box-shadow .18s ease,transform .18s ease,border-color .18s ease;
+  }
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--primary);}
+  .card.st-vencido::before,.card.st-urgente::before{background:var(--oxblood);}
+  .card.st-atencao::before{background:var(--amber);}
+  .card.st-proximo::before{background:var(--gold);}
+  .card.st-ok::before{background:var(--forest);}
+  .card:hover{box-shadow:var(--shadow-2);transform:translateY(-3px);border-color:var(--line-strong);}
+  .card-in{padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px;flex:1;}
+
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .card-name{font-family:'Fraunces',serif;font-size:17px;font-weight:600;line-height:1.25;color:var(--ink);}
+  .card-tit{font-size:12.5px;color:var(--ink-soft);margin-top:3px;}
+  .card-tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:2px 7px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap;}
+
+  .card-dates{display:flex;gap:16px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface-2);}
+  .card-dates .d{display:flex;flex-direction:column;gap:2px;}
+  .card-dates .d span{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-muted);}
+  .card-dates .d b{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--ink);}
+
+  .card-prog{display:flex;flex-direction:column;gap:6px;margin-top:auto;}
+  .card-prog .prog{height:8px;}
+  .card-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:4px;}
+  .mini-seal{display:flex;align-items:baseline;gap:4px;font-family:'Fraunces',serif;font-weight:700;font-size:18px;color:var(--ink);}
+  .mini-seal .u{font-family:'IBM Plex Mono',monospace;font-size:8.5px;font-weight:500;color:var(--ink-muted);letter-spacing:.03em;}
+
+  @media (max-width:1080px){ .kpis{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:620px){ .hero-actions,.hero-actions .search{width:100%;} .kpis{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="shell hero-in">
+    <div>
+      <div class="brandmark">
+        <div class="logo">P</div>
+        <div class="bt"><b>Patrimônio</b><span>Controle de Certificados</span></div>
+      </div>
+      <h1>Seus certificados em dia</h1>
+      <div class="sub">Toque em um cartão para editar. Filtre por status ou busque pelo titular.</div>
+    </div>
+    <div class="hero-actions">
+      <label class="search"><span class="ico">🔍</span><input id="q" type="text" placeholder="Buscar certificado…"></label>
+      <button class="btn primary" type="button">➕ Novo certificado</button>
+      <button class="theme-btn" data-theme-toggle type="button"><span class="thumb" aria-hidden="true"></span><span>Tema</span></button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <section class="kpis" id="kpis"></section>
+
+  <div class="filters">
+    <div class="chips" id="chips">
+      <button class="chip-btn active" data-filter="" type="button">Todos</button>
+      <button class="chip-btn" data-filter="vencido" type="button">Vencidos</button>
+      <button class="chip-btn" data-filter="vencendo30" type="button">Vencem em 30 dias</button>
+      <button class="chip-btn" data-filter="emdia" type="button">Em dia</button>
+    </div>
+    <div class="right"><span id="count"></span></div>
+  </div>
+
+  <section class="grid" id="grid"></section>
+</div>
+
+<nav class="switch">
+  <a href="layout-a.html">A · Sidebar</a>
+  <a href="layout-b.html">B · Planilha</a>
+  <a href="layout-c.html" class="active">C · Cards</a>
+  <a href="layout-d.html">D · Mix</a>
+  <span class="sep"></span>
+  <a href="index.html">← Conceitos</a>
+</nav>
+
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+(function(){
+  const U = PreviewUI;
+  let CERTS = [];
+  let state = { q:'', status:'' };
+  const $ = (s)=>document.querySelector(s);
+
+  function filterStatus(c){
+    if(!state.status) return true;
+    if(state.status === 'vencendo30') return ['urgente','atencao'].includes(c.status.key);
+    if(state.status === 'emdia') return ['ok','proximo'].includes(c.status.key);
+    return c.status.key === state.status;
+  }
+
+  function syncChips(){
+    document.querySelectorAll('#chips .chip-btn').forEach(b=>{
+      b.classList.toggle('active', b.getAttribute('data-filter') === state.status);
+    });
+  }
+
+  function buildKpis(){
+    const all = CERTS.map(c=>U.statusOf(c.vencimento));
+    const n = (keys)=> all.filter(s=>keys.includes(s.key)).length;
+    const data = [
+      { f:'',           ico:'🔑', num:CERTS.length,            lbl:'Total' },
+      { f:'vencido',    ico:'⚠️', num:n(['vencido']),           lbl:'Vencidos' },
+      { f:'vencendo30', ico:'⏳', num:n(['urgente','atencao']), lbl:'Em 30 dias' },
+      { f:'emdia',      ico:'✅', num:n(['ok','proximo']),      lbl:'Em dia' }
+    ];
+    $('#kpis').innerHTML = data.map(k=>`
+      <button type="button" class="kpi${state.status===k.f?' active':''}" data-filter="${k.f}">
+        <div class="top"><span class="lbl">${k.lbl}</span><span class="ico">${k.ico}</span></div>
+        <div class="num">${k.num}</div>
+      </button>`).join('');
+    $('#kpis').querySelectorAll('.kpi').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        state.status = btn.getAttribute('data-filter');
+        buildKpis(); syncChips(); render();
+      });
+    });
+  }
+
+  function render(){
+    const rows = CERTS
+      .map(c=>Object.assign({}, c, { status:U.statusOf(c.vencimento) }))
+      .filter(c=>U.matches(c, state.q))
+      .filter(filterStatus)
+      .sort((a,b)=>(a.vencimento||'9999').localeCompare(b.vencimento||'9999'));
+    $('#count').textContent = rows.length + ' de ' + CERTS.length;
+    if(!rows.length){ $('#grid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>Nenhum certificado</b>Ajuste a busca ou o filtro de status.</div>'; return; }
+    $('#grid').innerHTML = rows.map(c=>{
+      const p = U.progressInfo(c.emissao, c.vencimento);
+      const seal = U.sealText(c.status);
+      const pct = p ? p.pct : 0;
+      return `
+      <article class="card st-${c.status.key}">
+        <div class="card-in">
+          <div class="card-top">
+            <div>
+              <div class="card-name">${U.escapeHtml(c.nome || '—')}</div>
+              <div class="card-tit">${U.escapeHtml(c.titular || '—')}</div>
+            </div>
+            <span class="pill ${c.status.key}"><span class="dot"></span>${c.status.label}</span>
+          </div>
+          <div class="card-tags">
+            <span class="chip">${U.escapeHtml(c.tipo || '—')}</span>
+            <span class="chip">${U.escapeHtml(c.modelo || '—')}</span>
+            <span class="chip">${U.escapeHtml(c.emissora || '—')}</span>
+          </div>
+          <div class="card-dates">
+            <div class="d"><span>Emissão</span><b>${U.fmtDate(c.emissao)}</b></div>
+            <div class="d"><span>Vencimento</span><b>${U.fmtDate(c.vencimento)}</b></div>
+          </div>
+          <div class="card-prog">
+            <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct*100)}"><div class="prog-fill ${c.status.key}" style="--pct:${pct.toFixed(4)}"></div></div>
+          </div>
+          <div class="card-foot">
+            <span class="mini-seal">${seal.n}<span class="u">${seal.u}</span></span>
+            <button class="btn ghost small" type="button">✏️ Editar</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  $('#q').addEventListener('input', e=>{ state.q = e.target.value; render(); });
+  document.querySelectorAll('#chips .chip-btn').forEach(b=>{
+    b.addEventListener('click', ()=>{ state.status = b.getAttribute('data-filter'); buildKpis(); syncChips(); render(); });
+  });
+
+  U.initTheme();
+  U.loadCerts().then(list=>{ CERTS = list; buildKpis(); render(); });
+})();
+</script>
+</body>
+</html>

@@ -2,20 +2,15 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Controle de Certificados - Patrimônio</title>
 
     <link rel="icon" type="image/x-icon" href="img/Cert-Vitor.ico">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:wght@500;600&display=swap" rel="stylesheet">
 </head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Controle de Certificados Digitais - Executavel</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* === Tema padrão (claro) === */
 :root{
@@ -88,12 +83,68 @@
   --modal-shadow:0 30px 80px rgba(0,0,0,0.55);
   color-scheme:dark;
 }
+
+/* === Tipografias Modernas === */
+body{
+  font-family: 'Figtree', sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* === Selo de Progresso (.rg) === */
+.rg{
+  position:relative;
+  height:8px;
+  border-radius:4px;
+  background:var(--line);
+  margin-bottom:5px;
+}
+.rg i{
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  border-radius:4px;
+  background:var(--primary);
+  width:0%;
+  transition:width .3s ease;
+}
+.rg.busy i{width:30%;}
+.rg.ok i{width:70%;}
+.rg.warn i{width:50%;color:var(--amber);}
+
+/* === Tipografias aprimoradas === */
+body{
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* === Selo de progresso (.rg) estilo v2.0 === */
+.rg{
+  position:relative;
+  height:8px;
+  border-radius:4px;
+  background:var(--line);
+  margin-bottom:5px;
+}
+.rg i{
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  border-radius:4px;
+  background:var(--primary);
+  width:0%;
+  transition:width .3s ease;
+}
+.rg.busy i{width:30%;}
+.rg.ok i{width:70%;}
+.rg.warn i{width:50%;color:var(--amber);}
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
 body{
+  font-family: 'Figtree', sans-serif;
   background:var(--bg-grad), var(--bg);
   color:var(--ink);
-  font-family:'Inter',sans-serif;
   min-height:100vh;
   padding:36px 28px 80px;
   -webkit-font-smoothing:antialiased;

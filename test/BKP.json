@@ -2290,19 +2290,6 @@
     "obs": ""
   },
   {
-    "id": "c_1783023266055_eb5c87",
-    "nome": "LEONARDO MICHELIN MARTINHO",
-    "titular": "LEONARDO MICHELIN MARTINHO",
-    "documento": "46517792000177",
-    "tipo": "e-CNPJ",
-    "modelo": "A1",
-    "emissao": "2025-12-16",
-    "vencimento": "2026-12-16",
-    "emissora": "ICP-Brasil",
-    "responsavel": "VITOR RABELLO - CPD",
-    "obs": ""
-  },
-  {
     "id": "c_1783023266063_d4f2f5",
     "nome": "A J E COMERCIO DE ROUPAS LTDA",
     "titular": "ASSUNTA JULIANA TURRA",
@@ -4833,5 +4820,18 @@
     "emissora": "PIRAMIDE",
     "responsavel": "MARILIA LEONCIO - CPD",
     "obs": "PASTA CLIENTE\nSENHA 101226"
+  },
+  {
+    "id": "c_1797275926431_f9vbov",
+    "nome": "F SCHIO MEDICINA LTDA",
+    "titular": "FABRICIA SCHIO",
+    "documento": "64980760000195",
+    "tipo": "e-CNPJ",
+    "modelo": "A1",
+    "emissao": "2026-12-14",
+    "vencimento": "2027-12-14",
+    "emissora": "PIRAMIDE",
+    "responsavel": "MARILIA LEONCIO - CPD",
+    "obs": "PASTA CLIENTE\nSENHA 14122026"
   }
 ]

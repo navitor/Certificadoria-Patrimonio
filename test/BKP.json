@@ -878,11 +878,11 @@
     "documento": "47188863091",
     "tipo": "e-CPF",
     "modelo": "A1",
-    "emissao": "2025-12-09",
-    "vencimento": "2026-12-09",
+    "emissao": "2026-12-15",
+    "vencimento": "2027-12-15",
     "emissora": "ICP-Brasil",
-    "responsavel": "VITOR RABELLO - CPD",
-    "obs": ""
+    "responsavel": "MARILIA LEONCIO - CPD",
+    "obs": "Pasta cliente\nSenha 151226"
   },
   {
     "id": "c_1783023265998_504cbb",
@@ -3249,19 +3249,6 @@
     "emissao": "2025-02-11",
     "vencimento": "2026-02-11",
     "emissora": "ICP-Brasil",
-    "responsavel": "VITOR RABELLO - CPD",
-    "obs": ""
-  },
-  {
-    "id": "c_1783023266074_9c9f5b",
-    "nome": "trust_23ea5ff5-dafa-42d4-9f68-24f241a2f96b",
-    "titular": "trust_23ea5ff5-dafa-42d4-9f68-24f241a2f96b",
-    "documento": "",
-    "tipo": "Desconhecido",
-    "modelo": "A1",
-    "emissao": "2025-12-28",
-    "vencimento": "2026-12-28",
-    "emissora": "CN=trust_23ea5ff5-dafa-42d4-9f68-24f241a2f96b",
     "responsavel": "VITOR RABELLO - CPD",
     "obs": ""
   },

@@ -4820,5 +4820,18 @@
     "emissora": "PIRAMIDE",
     "responsavel": "MARILIA LEONCIO - CPD",
     "obs": "PASTA CLIENTE\nSENHA 14122026"
+  },
+  {
+    "id": "c_1797525719835_gjf1nq",
+    "nome": "VIVIANE DALLAZEN FROZI",
+    "titular": "VIVIANE DALLAZEN FROZI",
+    "documento": "360.700.330-00",
+    "tipo": "e-CPF",
+    "modelo": "A3",
+    "emissao": "2026-12-17",
+    "vencimento": "2028-12-16",
+    "emissora": "PIRAMIDE",
+    "responsavel": "MARILIA LEONCIO - CPD",
+    "obs": "Gaveta CPD\nSenha"
   }
 ]
